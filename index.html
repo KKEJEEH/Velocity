@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speed & Performance Blog</title>
+<meta name="description" content="Blog dedicato a sprint, velocità, atletica, calisthenics, biomeccanica e performance umana.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a; --white: #f5f3ef; --red: #e63030;
+    --gray: #1c1c1c; --gray-mid: #2e2e2e; --gray-light: #888; --border: #2a2a2a;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 16px; line-height: 1.6; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 18px 40px; background: rgba(10,10,10,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 2px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .nav-logo span { color: var(--red); }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a { font-size: .85rem; font-weight: 500; letter-spacing: .5px; text-transform: uppercase; color: var(--gray-light); transition: color .2s; cursor: pointer; }
+  .nav-links a:hover, .nav-links a.active { color: var(--white); }
+  .nav-actions { display: flex; gap: 12px; align-items: center; }
+  .btn-admin { font-size: .75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 8px 18px; background: var(--red); color: var(--white); border: none; cursor: pointer; border-radius: 3px; transition: background .2s; }
+  .btn-admin:hover { background: #c02020; }
+  .search-icon { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--gray-light); transition: color .2s; border: 1px solid var(--border); border-radius: 50%; }
+  .search-icon:hover { color: var(--white); }
+
+  /* PAGES */
+  .page { display: none; min-height: 100vh; padding-top: 72px; }
+  .page.active { display: block; }
+
+  /* HERO */
+  .hero { position: relative; overflow: hidden; min-height: calc(100vh - 72px); display: flex; flex-direction: column; justify-content: flex-end; padding: 80px 40px 60px; }
+  .hero-bg { position: absolute; inset: 0; z-index: 0; background: linear-gradient(135deg, #0a0a0a 0%, #1a0505 50%, #0a0a0a 100%); }
+  .hero-grid { position: absolute; inset: 0; z-index: 1; background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 60px 60px; opacity: .35; }
+  .hero-number { position: absolute; right: 40px; top: 40px; z-index: 2; font-family: 'Bebas Neue', sans-serif; font-size: clamp(120px, 20vw, 280px); color: rgba(230,48,48,.07); line-height: 1; user-select: none; }
+  .hero-content { position: relative; z-index: 3; max-width: 780px; }
+  .hero-tag { display: inline-block; font-family: 'DM Mono', monospace; font-size: .7rem; letter-spacing: 3px; text-transform: uppercase; color: var(--red); border: 1px solid var(--red); padding: 5px 12px; margin-bottom: 28px; }
+  .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px, 9vw, 110px); line-height: .95; letter-spacing: 1px; margin-bottom: 24px; }
+  .hero h1 em { color: var(--red); font-style: normal; }
+  .hero p { font-size: 1.05rem; color: var(--gray-light); max-width: 480px; margin-bottom: 36px; line-height: 1.7; }
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn-primary { display: inline-block; padding: 14px 32px; background: var(--red); color: var(--white); font-weight: 700; font-size: .85rem; letter-spacing: 1.5px; text-transform: uppercase; border: none; cursor: pointer; transition: background .2s, transform .15s; }
+  .btn-primary:hover { background: #c02020; transform: translateY(-1px); }
+  .btn-outline { display: inline-block; padding: 14px 32px; border: 1px solid var(--border); color: var(--gray-light); font-weight: 500; font-size: .85rem; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: border-color .2s, color .2s; }
+  .btn-outline:hover { border-color: var(--gray-light); color: var(--white); }
+
+  /* LAYOUT */
+  .container { max-width: 1160px; margin: 0 auto; padding: 0 40px; }
+  .section { padding: 80px 0; }
+  .section-header { display: flex; align-items: baseline; gap: 20px; margin-bottom: 48px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(28px, 4vw, 42px); letter-spacing: 1px; }
+  .section-sub { font-family: 'DM Mono', monospace; font-size: .7rem; letter-spacing: 2px; color: var(--red); text-transform: uppercase; }
+  .section-link { margin-left: auto; font-size: .8rem; color: var(--gray-light); text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: color .2s; border: none; background: none; }
+  .section-link:hover { color: var(--white); }<style>
+  /* CARDS */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+  .card { background: var(--gray); border: 1px solid var(--border); overflow: hidden; transition: border-color .25s, transform .25s; cursor: pointer; display: flex; flex-direction: column; }
+  .card:hover { border-color: var(--red); transform: translateY(-3px); }
+  .card-img-placeholder { width: 100%; aspect-ratio: 16/9; background: linear-gradient(135deg, var(--gray-mid), var(--gray)); display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 3rem; color: rgba(255,255,255,.05); }
+  .card-body { padding: 24px; flex: 1; display: flex; flex-direction: column; }
+  .card-cat { font-family: 'DM Mono', monospace; font-size: .65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--red); margin-bottom: 10px; }
+  .card-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: .5px; line-height: 1.1; margin-bottom: 10px; }
+  .card-excerpt { font-size: .85rem; color: var(--gray-light); line-height: 1.65; flex: 1; }
+  .card-footer { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .card-date { font-size: .75rem; color: var(--gray-light); font-family: 'DM Mono', monospace; }
+  .card-read { font-size: .75rem; color: var(--red); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* CATS BAR */
+  .cats-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 48px; }
+  .cat-btn { padding: 8px 20px; border: 1px solid var(--border); background: none; color: var(--gray-light); font-size: .8rem; font-weight: 500; cursor: pointer; transition: all .2s; border-radius: 2px; font-family: 'DM Sans', sans-serif; }
+  .cat-btn:hover, .cat-btn.active { border-color: var(--red); color: var(--white); background: rgba(230,48,48,.08); }
+
+  /* ARTICLE */
+  .article-hero { padding: 60px 0 0; border-bottom: 1px solid var(--border); margin-bottom: 60px; }
+  .article-meta { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-bottom: 24px; }
+  .article-cat { font-family: 'DM Mono', monospace; font-size: .7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--red); }
+  .article-date { font-size: .8rem; color: var(--gray-light); font-family: 'DM Mono', monospace; }
+  .article-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 6vw, 80px); line-height: .95; letter-spacing: 1px; margin-bottom: 24px; }
+  .article-subtitle { font-size: 1.1rem; color: var(--gray-light); max-width: 620px; margin-bottom: 40px; line-height: 1.7; }
+  .article-cover { width: 100%; min-height: 300px; background: linear-gradient(135deg, #1a0505, #2e0808); display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 8rem; color: rgba(230,48,48,.15); }
+  .article-body { max-width: 720px; margin: 0 auto; padding: 0 40px 80px; }
+  .article-body h2 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: .5px; margin: 48px 0 16px; }
+  .article-body h3 { font-size: 1.1rem; font-weight: 700; margin: 32px 0 12px; }
+  .article-body p { margin-bottom: 20px; color: #ccc; line-height: 1.8; }
+  .article-body ul { margin: 0 0 20px 24px; color: #ccc; line-height: 1.8; }
+  .article-body li { margin-bottom: 8px; }
+  .article-body strong { color: var(--white); }
+  .article-body .highlight-box { border-left: 3px solid var(--red); padding: 16px 24px; background: rgba(230,48,48,.05); margin: 32px 0; border-radius: 0 4px 4px 0; }
+  .article-body .highlight-box p { margin: 0; }
+  .back-btn { display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--gray-light); cursor: pointer; border: none; background: none; padding: 0; margin-bottom: 32px; transition: color .2s; }
+  .back-btn:hover { color: var(--white); }
+
+  /* ABOUT */
+  .about-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 80px; align-items: center; }
+  .about-img-wrap { aspect-ratio: 3/4; background: var(--gray); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 6rem; }
+  .about-tag { color: var(--red); font-family: 'DM Mono', monospace; font-size: .7rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+  .about-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 5vw, 64px); line-height: 1; margin-bottom: 24px; }
+  .about-text { color: var(--gray-light); line-height: 1.8; margin-bottom: 20px; }
+  .socials { display: flex; gap: 16px; margin-top: 32px; }
+  .social-btn { display: flex; align-items: center; gap: 8px; padding: 10px 20px; border: 1px solid var(--border); font-size: .8rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all .2s; color: var(--gray-light); background: none; }
+  .social-btn:hover { border-color: var(--white); color: var(--white); }
+
+  /* NEWSLETTER */
+  .newsletter { background: linear-gradient(135deg, #1a0505 0%, #0e0e0e 100%); border: 1px solid var(--border); padding: 72px 60px; text-align: center; }
+  .newsletter-tag { color: var(--red); font-family: 'DM Mono', monospace; font-size: .7rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+  .newsletter h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(32px, 5vw, 60px); line-height: 1; margin-bottom: 16px; }
+  .newsletter p { color: var(--gray-light); max-width: 460px; margin: 0 auto 32px; line-height: 1.7; }
+  .newsletter-form { display: flex; max-width: 480px; margin: 0 auto; }
+  .newsletter-form input { flex: 1; padding: 14px 20px; background: var(--gray); border: 1px solid var(--border); border-right: none; color: var(--white); font-size: .9rem; font-family: 'DM Sans', sans-serif; outline: none; }
+  .newsletter-form input::placeholder { color: var(--gray-light); }
+  .newsletter-form input:focus { border-color: var(--red); }
+  .newsletter-form button { padding: 14px 28px; background: var(--red); border: 1px solid var(--red); color: var(--white); font-weight: 700; font-size: .8rem; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: background .2s; font-family: 'DM Sans', sans-serif; }
+  .newsletter-form button:hover { background: #c02020; }
+
+  /* SEARCH */
+  .search-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.95); display: none; flex-direction: column; align-items: center; justify-content: flex-start; padding: 120px 40px 40px; }
+  .search-overlay.open { display: flex; }
+  .search-wrap { width: 100%; max-width: 680px; }
+  .search-input { width: 100%; padding: 20px 0; font-family: 'Bebas Neue', sans-serif; font-size: clamp(28px, 5vw, 48px); letter-spacing: 1px; background: none; border: none; border-bottom: 2px solid var(--border); color: var(--white); outline: none; caret-color: var(--red); }
+  .search-input::placeholder { color: var(--gray-mid); }
+  .search-close { position: absolute; top: 28px; right: 40px; font-size: 2rem; cursor: pointer; color: var(--gray-light); border: none; background: none; }
+  .search-results { margin-top: 40px; width: 100%; max-width: 680px; }
+  .search-result-item { padding: 20px 0; border-bottom: 1px solid var(--border); cursor: pointer; transition: padding-left .2s; }
+  .search-result-item:hover { padding-left: 8px; }
+  .search-result-cat { font-family: 'DM Mono', monospace; font-size: .65rem; letter-spacing: 2px; color: var(--red); margin-bottom: 6px; }
+  .search-result-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; }
+
+  /* ADMIN */
+  .admin-overlay { position: fixed; inset: 0; z-index: 300; background: #0d0d0d; display: none; flex-direction: column; overflow-y: auto; }
+  .admin-overlay.open { display: flex; }
+  .admin-nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 40px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: #0d0d0d; z-index: 10; }
+  .admin-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 2px; display: flex; align-items: center; gap: 12px; }
+  .admin-badge { font-family: 'DM Mono', monospace; font-size: .65rem; letter-spacing: 2px; background: var(--red); color: var(--white); padding: 3px 10px; border-radius: 2px; }
+  .admin-close { border: none; background: none; color: var(--gray-light); font-size: 1.5rem; cursor: pointer; }
+  .admin-close:hover { color: var(--white); }
+  .admin-body { display: grid; grid-template-columns: 240px 1fr; flex: 1; }
+  .admin-sidebar { border-right: 1px solid var(--border); padding: 32px 0; }
+  .admin-sidebar-item { display: flex; align-items: center; gap: 12px; padding: 12px 32px; font-size: .85rem; font-weight: 500; color: var(--gray-light); cursor: pointer; transition: all .2s; border-left: 2px solid transparent; }
+  .admin-sidebar-item:hover, .admin-sidebar-item.active { color: var(--white); border-left-color: var(--red); background: rgba(230,48,48,.05); }
+  .admin-content { padding: 40px; overflow-y: auto; }
+  .admin-panel { display: none; }
+  .admin-panel.active { display: block; }
+  .form-group { margin-bottom: 24px; }
+  .form-label { display: block; font-family: 'DM Mono', monospace; font-size: .7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gray-light); margin-bottom: 8px; }
+  .form-input, .form-select, .form-textarea { width: 100%; padding: 12px 16px; background: var(--gray); border: 1px solid var(--border); color: var(--white); font-size: .9rem; font-family: 'DM Sans', sans-serif; outline: none; border-radius: 2px; transition: border-color .2s; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--red); }
+  .form-textarea { min-height: 320px; resize: vertical; line-height: 1.7; }
+  .form-select { appearance: none; cursor: pointer; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .editor-toolbar { display: flex; gap: 4px; flex-wrap: wrap; border: 1px solid var(--border); border-bottom: none; padding: 8px 12px; background: var(--gray-mid); }
+  .toolbar-btn { padding: 4px 10px; font-size: .8rem; border: none; background: rgba(255,255,255,.06); color: var(--gray-light); cursor: pointer; border-radius: 2px; font-family: 'DM Mono', monospace; transition: all .2s; }
+  .toolbar-btn:hover { background: var(--red); color: var(--white); }
+  .articles-list-admin { display: flex; flex-direction: column; gap: 12px; }
+  .article-item-admin { display: flex; align-items: center; gap: 16px; padding: 16px 20px; background: var(--gray); border: 1px solid var(--border); border-radius: 2px; }
+  .article-item-info { flex: 1; }
+  .article-item-title { font-weight: 600; margin-bottom: 4px; }
+  .article-item-meta { font-size: .78rem; color: var(--gray-light); font-family: 'DM Mono', monospace; }
+  .article-item-actions { display: flex; gap: 8px; }
+  .btn-edit { padding: 6px 14px; font-size: .75rem; font-weight: 600; text-transform: uppercase; border: 1px solid var(--border); background: none; color: var(--gray-light); cursor: pointer; transition: all .2s; border-radius: 2px; font-family: 'DM Sans', sans-serif; }
+  .btn-edit:hover { border-color: var(--white); color: var(--white); }
+  .btn-delete { padding: 6px 14px; font-size: .75rem; font-weight: 600; text-transform: uppercase; border: 1px solid rgba(230,48,48,.3); background: none; color: var(--red); cursor: pointer; transition: all .2s; border-radius: 2px; font-family: 'DM Sans', sans-serif; }
+  .btn-delete:hover { background: var(--red); color: var(--white); }
+  .admin-section-title { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 1px; margin-bottom: 32px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .save-btn { padding: 14px 36px; background: var(--red); border: none; color: var(--white); font-weight: 700; font-size: .85rem; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; border-radius: 2px; transition: background .2s; font-family: 'DM Sans', sans-serif; }
+  .save-btn:hover { background: #c02020; }
+  .toast { position: fixed; bottom: 32px; right: 32px; z-index: 999; background: var(--red); color: var(--white); padding: 12px 24px; font-size: .85rem; font-weight: 600; border-radius: 3px; transform: translateY(80px); opacity: 0; transition: all .3s; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* FOOTER */
+  footer { border-top: 1px solid var(--border); padding: 48px 40px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; max-width: 1160px; margin: 0 auto; }
+  .footer-brand { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 2px; margin-bottom: 12px; }
+  .footer-brand span { color: var(--red); }
+  .footer-desc { font-size: .85rem; color: var(--gray-light); line-height: 1.7; }
+  .footer-title { font-family: 'DM Mono', monospace; font-size: .7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gray-light); margin-bottom: 16px; }
+  .footer-links { display: flex; flex-direction: column; gap: 10px; }
+  .footer-links a { font-size: .85rem; color: var(--gray-light); transition: color .2s; cursor: pointer; }
+  .footer-links a:hover { color: var(--white); }
+  .footer-bottom { border-top: 1px solid var(--border); padding: 24px 40px; max-width: 1160px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+  .footer-copy { font-size: .78rem; color: var(--gray-light); font-family: 'DM Mono', monospace; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    .hero { padding: 60px 20px 40px; }
+    .container { padding: 0 20px; }
+    .section { padding: 60px 0; }
+    .about-grid { grid-template-columns: 1fr; }
+    .newsletter { padding: 48px 24px; }
+    .newsletter-form { flex-direction: column; }
+    .newsletter-form input { border-right: 1px solid var(--border); border-bottom: none; }
+    footer { grid-template-columns: 1fr; padding: 40px 20px; }
+    .footer-bottom { flex-direction: column; gap: 8px; padding: 20px; }
+    .admin-body { grid-template-columns: 1fr; }
+    .admin-sidebar { display: none; }
+    .article-body { padding: 0 20px 60px; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .hero-content > * { animation: fadeUp .6s ease both; }
+  .hero-content > *:nth-child(1) { animation-delay: .1s; }
+  .hero-content > *:nth-child(2) { animation-delay: .2s; }
+  .hero-content > *:nth-child(3) { animation-delay: .3s; }
+  .hero-content > *:nth-child(4) { animation-delay: .4s; }
+  .hero-content > *:nth-child(5) { animation-delay: .5s; }
+</style>
+</head>
+<body><!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">SPEED<span>&</span>PERF</div>
+  <div class="nav-links">
+    <a onclick="showPage('home')" class="active" id="nav-home">Home</a>
+    <a onclick="showPage('blog')" id="nav-blog">Blog</a>
+    <a onclick="showPage('about')" id="nav-about">About</a>
+    <a onclick="showPage('newsletter-page')" id="nav-newsletter">Newsletter</a>
+  </div>
+  <div class="nav-actions">
+    <div class="search-icon" onclick="openSearch()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </div>
+    <button class="btn-admin" onclick="openAdmin()">⚙ Admin</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-number">01</div>
+    <div class="hero-content">
+      <div class="hero-tag">// Performance & Science</div>
+      <h1>Speed &<br><em>Performance</em><br>Blog</h1>
+      <p>Allenamento, velocità e scienza del movimento. Articoli educativi su sprint, calisthenics, biomeccanica e performance umana.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="showPage('blog')">Leggi gli articoli</button>
+        <button class="btn-outline" onclick="showPage('about')">Chi sono</button>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Ultimi Articoli</div>
+        <div class="section-sub">// recent</div>
+        <button class="section-link" onclick="showPage('blog')">Vedi tutti →</button>
+      </div>
+      <div class="cards-grid" id="home-articles"></div>
+    </div>
+    <div class="section" style="padding-top:0">
+      <div class="section-header">
+        <div class="section-title">Categorie</div>
+        <div class="section-sub">// topics</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px" id="home-cats"></div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="newsletter" style="margin-bottom:80px">
+      <div class="newsletter-tag">// newsletter</div>
+      <h2>Resta al Passo</h2>
+      <p>Articoli settimanali su velocità, forza e scienza dell'atleta. Zero spam.</p>
+      <div class="newsletter-form">
+        <input type="email" placeholder="La tua email..." id="nl-home-email">
+        <button onclick="subscribeNewsletter('nl-home-email')">Iscriviti</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BLOG -->
+<div class="page" id="page-blog">
+  <div class="container">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">Blog</div>
+        <div class="section-sub">// tutti gli articoli</div>
+      </div>
+      <div class="cats-bar" id="blog-cats"></div>
+      <div class="cards-grid" id="blog-articles"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ARTICLE -->
+<div class="page" id="page-article">
+  <div class="container">
+    <div class="article-hero">
+      <button class="back-btn" onclick="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Torna agli articoli
+      </button>
+      <div class="article-meta">
+        <span class="article-cat" id="art-cat"></span>
+        <span class="article-date" id="art-date"></span>
+      </div>
+      <h1 class="article-title" id="art-title"></h1>
+      <p class="article-subtitle" id="art-subtitle"></p>
+    </div>
+    <div class="article-cover" id="art-cover">⚡</div>
+  </div>
+  <div class="article-body" id="art-body"></div>
+  <div class="container">
+    <div class="section" style="padding-top:0">
+      <div class="section-header">
+        <div class="section-title">Articoli Correlati</div>
+        <div class="section-sub">// related</div>
+      </div>
+      <div class="cards-grid" id="related-articles"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="page" id="page-about">
+  <div class="container">
+    <div class="section">
+      <div class="about-grid">
+        <div class="about-img-wrap" id="about-img">🏃</div>
+        <div>
+          <div class="about-tag">// Chi sono</div>
+          <h1 class="about-title" id="about-name">Speed & Performance</h1>
+          <p class="about-text" id="about-bio">Benvenuto nel mio blog dedicato alla performance atletica.</p>
+          <p class="about-text" id="about-bio2">Ogni articolo è basato su ricerche scientifiche e applicazione pratica sul campo.</p>
+          <div class="socials">
+            <button class="social-btn" onclick="openSocial('instagram')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+              Instagram
+            </button>
+            <button class="social-btn" onclick="openSocial('youtube')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.54C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
+              YouTube
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEWSLETTER PAGE -->
+<div class="page" id="page-newsletter-page">
+  <div class="container">
+    <div class="section">
+      <div class="newsletter">
+        <div class="newsletter-tag">// newsletter settimanale</div>
+        <h2>Allenamento & Scienza<br>Ogni Settimana</h2>
+        <p>Ricevi ogni settimana i migliori contenuti su velocità, forza, biomeccanica e performance.</p>
+        <div class="newsletter-form" style="margin-top:0">
+          <input type="email" placeholder="La tua email..." id="nl-page-email">
+          <button onclick="subscribeNewsletter('nl-page-email')">Iscriviti Gratis</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-brand">SPEED<span>&</span>PERF</div>
+    <p class="footer-desc">Blog dedicato a sprint, velocità, atletica, calisthenics e scienza del movimento.</p>
+  </div>
+  <div>
+    <div class="footer-title">Navigazione</div>
+    <div class="footer-links">
+      <a onclick="showPage('home')">Home</a>
+      <a onclick="showPage('blog')">Blog</a>
+      <a onclick="showPage('about')">About</a>
+      <a onclick="showPage('newsletter-page')">Newsletter</a>
+    </div>
+  </div>
+  <div>
+    <div class="footer-title">Categorie</div>
+    <div class="footer-links" id="footer-cats"></div>
+  </div>
+</footer>
+<div style="border-top:1px solid var(--border)">
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 Speed & Performance Blog</span>
+    <span class="footer-copy">Made with ❤️ & Science</span>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="search-overlay" id="search-overlay">
+  <div class="search-wrap">
+    <input class="search-input" id="search-input" placeholder="Cerca articoli..." oninput="doSearch(this.value)">
+  </div>
+  <div class="search-results" id="search-results"></div>
+  <button class="search-close" onclick="closeSearch()">✕</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div> <!-- ADMIN -->
+<div class="admin-overlay" id="admin-overlay">
+  <div class="admin-nav">
+    <div class="admin-title">⚙ Dashboard Admin <span class="admin-badge">CMS</span></div>
+    <button class="admin-close" onclick="closeAdmin()">✕</button>
+  </div>
+  <div class="admin-body">
+    <div class="admin-sidebar">
+      <div class="admin-sidebar-item active" onclick="switchAdminPanel('list')"><span>📋</span> Articoli</div>
+      <div class="admin-sidebar-item" onclick="switchAdminPanel('new')"><span>✏️</span> Nuovo Articolo</div>
+      <div class="admin-sidebar-item" onclick="switchAdminPanel('settings')"><span>🎛️</span> Impostazioni</div>
+      <div class="admin-sidebar-item" onclick="switchAdminPanel('about-edit')"><span>👤</span> About Me</div>
+    </div>
+    <div class="admin-content">
+
+      <!-- Lista articoli -->
+      <div class="admin-panel active" id="panel-list">
+        <div class="admin-section-title">Gestione Articoli</div>
+        <button class="save-btn" style="margin-bottom:24px" onclick="switchAdminPanel('new');resetNewForm()">+ Nuovo Articolo</button>
+        <div class="articles-list-admin" id="admin-articles-list"></div>
+      </div>
+
+      <!-- Nuovo / Modifica articolo -->
+      <div class="admin-panel" id="panel-new">
+        <div class="admin-section-title" id="form-panel-title">Nuovo Articolo</div>
+        <input type="hidden" id="edit-id">
+        <div class="form-group">
+          <label class="form-label">Titolo</label>
+          <input class="form-input" id="f-title" placeholder="Titolo dell'articolo...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sottotitolo / Descrizione breve</label>
+          <input class="form-input" id="f-subtitle" placeholder="Una riga descrittiva...">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Categoria</label>
+            <select class="form-select" id="f-cat">
+              <option>Sprint & Velocità</option>
+              <option>Calisthenics</option>
+              <option>Allenamento</option>
+              <option>Scienza del Movimento</option>
+              <option>Recupero & Prevenzione</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Emoji copertina</label>
+            <input class="form-input" id="f-emoji" placeholder="⚡" maxlength="4">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contenuto (## titolo, ### sottotitolo, **grassetto**, - lista, > quote)</label>
+          <div class="editor-toolbar">
+            <button class="toolbar-btn" onclick="insertMd('## ')">H2</button>
+            <button class="toolbar-btn" onclick="insertMd('### ')">H3</button>
+            <button class="toolbar-btn" onclick="insertMd('**','**')">B</button>
+            <button class="toolbar-btn" onclick="insertMd('- ')">Lista</button>
+            <button class="toolbar-btn" onclick="insertMd('\n> ')">Quote</button>
+            <button class="toolbar-btn" onclick="insertMd('\n---\n')">Divisore</button>
+          </div>
+          <textarea class="form-textarea" id="f-content" placeholder="Scrivi il contenuto qui...&#10;&#10;## Titolo sezione&#10;&#10;Testo paragrafo...&#10;&#10;- Punto uno&#10;- Punto due"></textarea>
+        </div>
+        <div style="display:flex;gap:16px">
+          <button class="save-btn" onclick="saveArticle()">💾 Salva Articolo</button>
+          <button class="btn-edit" onclick="switchAdminPanel('list')">Annulla</button>
+        </div>
+      </div>
+
+      <!-- Impostazioni -->
+      <div class="admin-panel" id="panel-settings">
+        <div class="admin-section-title">Impostazioni Sito</div>
+        <div class="form-group">
+          <label class="form-label">Titolo Sito</label>
+          <input class="form-input" id="s-title" value="Speed & Performance Blog">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sottotitolo Hero</label>
+          <input class="form-input" id="s-subtitle" value="Allenamento, velocità e scienza del movimento">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Link Instagram</label>
+          <input class="form-input" id="s-instagram" placeholder="https://instagram.com/...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Link YouTube</label>
+          <input class="form-input" id="s-youtube" placeholder="https://youtube.com/...">
+        </div>
+        <button class="save-btn" onclick="saveSettings()">💾 Salva Impostazioni</button>
+      </div>
+
+      <!-- About edit -->
+      <div class="admin-panel" id="panel-about-edit">
+        <div class="admin-section-title">About Me</div>
+        <div class="form-group">
+          <label class="form-label">Nome / Titolo</label>
+          <input class="form-input" id="a-name" value="Speed & Performance">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bio principale</label>
+          <textarea class="form-textarea" id="a-bio" style="min-height:120px">Benvenuto nel mio blog dedicato alla performance atletica.</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bio secondaria</label>
+          <textarea class="form-textarea" id="a-bio2" style="min-height:80px">Ogni articolo è basato su ricerche scientifiche e applicazione pratica sul campo.</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Emoji profilo</label>
+          <input class="form-input" id="a-emoji" placeholder="🏃" maxlength="4" value="🏃">
+        </div>
+        <button class="save-btn" onclick="saveAbout()">💾 Salva About</button>
+      </div>
+
+    </div>
+  </div>
+</div><script>
+const CATS = ['Sprint & Velocità','Calisthenics','Allenamento','Scienza del Movimento','Recupero & Prevenzione'];
+const CAT_EMOJIS = {'Sprint & Velocità':'⚡','Calisthenics':'💪','Allenamento':'🏋️','Scienza del Movimento':'🔬','Recupero & Prevenzione':'🩹'};
+
+const DEFAULT_ARTICLES = [{
+  id: 1,
+  title: "La Forza dei Piedi: L'Arma Segreta per la Velocità",
+  subtitle: "Sblocca velocità, potenza e prevenzione infortuni partendo dalle fondamenta.",
+  cat: "Sprint & Velocità", emoji: "⚡", date: "2025-01-15",
+  content: `## Sbloccare la velocità inizia dalle fondamenta
+
+I tuoi piedi non servono solo a farti avanzare; sono il tuo primo punto di contatto con il terreno e un fattore chiave per velocità, potenza e prevenzione degli infortuni.
+
+## #1 Perché la forza dei piedi è importante
+
+Se il tuo sport si svolge a terra su due gambe, i tuoi piedi sono la base di ogni movimento.
+
+- **Miglioramento delle forze di reazione al suolo:** un piede più forte impatta sul terreno con maggiore forza, immagazzinando e rilasciando più energia durante ogni passo.
+- **Aumenta la potenza di spinta:** con un arco plantare solido e dita dei piedi forti, puoi spingere con più forza sul terreno, allungando ad esempio la tua falcata.
+- **Riduzione degli infortuni:** piedi e caviglie più forti significano un minor rischio di fascite plantare, tendinite d'Achille o distorsioni della caviglia.
+
+## #2 Esercizi per dita dei piedi, archi plantari e caviglie
+
+### Dita dei piedi
+
+- **Esercizio con l'asciugamano:** Appoggia un asciugamano sul pavimento e accartoccialo verso di te usando solo le dita dei piedi.
+- **Sollevamento delle dita dei piedi:** solleva tutte le dita dei piedi, poi abbassale una alla volta.
+
+### Archi plantari
+
+- **Esercizio per l'alluce:** premi l'alluce a terra e solleva il tallone. Mantieni per 5-10 secondi.
+- **Massaggio dell'arco plantare:** utilizza una pallina da lacrosse per massaggiare l'arco del piede.
+
+### Caviglie
+
+- **Sollevamenti eccentrici dei polpacci:** esegui su uno scalino, concentrandoti sulla fase di abbassamento.
+- **Esercizi di equilibrio:** stai in piedi su una gamba sola per 30-60 secondi.
+
+## #3 Come integrarlo nella tua routine
+
+- **1-2 volte a settimana:** 5-10 minuti a piedi nudi con esercizi di equilibrio e attivazione.
+- **Prima dell'allenamento:** massaggio all'arco plantare come riscaldamento.
+- **Dopo l'allenamento:** sollevamenti eccentrici dei polpacci per defaticare.
+
+> **Consiglio extra:** passa a scarpe minimaliste o trascorri più tempo a piedi nudi. Introduci questo elemento gradualmente.
+
+## In breve
+
+- Piedi forti sono essenziali per la velocità: agiscono come molle generando propulsione.
+- La scarsa forza dei piedi porta a inefficienza e maggior rischio di infortuni.
+- Rinforza le dita dei piedi e l'arco plantare con esercizi mirati.
+- Migliora la stabilità della caviglia per maggiore controllo negli sprint.
+- Inizia con soli 5-10 minuti di esercizi nel riscaldamento.`
+}];
+
+let articles = JSON.parse(localStorage.getItem('spb_articles') || 'null') || DEFAULT_ARTICLES;
+let settings = JSON.parse(localStorage.getItem('spb_settings') || '{}');
+let aboutData = JSON.parse(localStorage.getItem('spb_about') || '{}');
+let currentPage = 'home', prevPage = 'blog', activeCat = 'Tutti';
+let nextId = Math.max(...articles.map(a=>a.id), 0) + 1;
+
+function save() { localStorage.setItem('spb_articles', JSON.stringify(articles)); nextId = Math.max(...articles.map(a=>a.id),0)+1; }
+function saveSettingsData() { localStorage.setItem('spb_settings', JSON.stringify(settings)); }
+function saveAboutData() { localStorage.setItem('spb_about', JSON.stringify(aboutData)); }
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  const el = document.getElementById('nav-'+name); if(el) el.classList.add('active');
+  prevPage = currentPage; currentPage = name; window.scrollTo(0,0);
+  if(name==='blog') renderBlog();
+  if(name==='home') renderHome();
+}
+function goBack() { showPage(prevPage==='article'?'blog':prevPage); }
+function fmtDate(d) { return new Date(d).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}); }
+
+function cardHTML(a) {
+  return `<div class="card" onclick="openArticle(${a.id})">
+    <div class="card-img-placeholder">${a.emoji||'⚡'}</div>
+    <div class="card-body">
+      <div class="card-cat">${a.cat}</div>
+      <div class="card-title">${a.title}</div>
+      <div class="card-excerpt">${a.subtitle}</div>
+      <div class="card-footer">
+        <span class="card-date">${fmtDate(a.date)}</span>
+        <span class="card-read">Leggi →</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderHome() {
+  const sorted = [...articles].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  document.getElementById('home-articles').innerHTML = sorted.slice(0,3).map(cardHTML).join('');
+  document.getElementById('home-cats').innerHTML = CATS.map(c=>`
+    <div style="border:1px solid var(--border);padding:28px 24px;cursor:pointer;transition:border-color .2s;background:var(--gray)"
+         onmouseover="this.style.borderColor='var(--red)'" onmouseout="this.style.borderColor='var(--border)'"
+         onclick="filterAndGoToBlog('${c}')">
+      <div style="font-size:2rem;margin-bottom:12px">${CAT_EMOJIS[c]}</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.2rem;margin-bottom:6px">${c}</div>
+      <div style="font-size:.8rem;color:var(--gray-light)">${articles.filter(a=>a.cat===c).length} articoli</div>
+    </div>`).join('');
+}
+
+function filterAndGoToBlog(cat) { activeCat = cat; showPage('blog'); }
+
+function renderBlog() {
+  document.getElementById('blog-cats').innerHTML = ['Tutti',...CATS].map(c=>
+    `<button class="cat-btn ${activeCat===c?'active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+  const filtered = activeCat==='Tutti' ? articles : articles.filter(a=>a.cat===activeCat);
+  const sorted = [...filtered].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  document.getElementById('blog-articles').innerHTML = sorted.length
+    ? sorted.map(cardHTML).join('')
+    : '<p style="color:var(--gray-light)">Nessun articolo in questa categoria.</p>';
+}
+
+function setCat(cat) { activeCat = cat; renderBlog(); }
+
+function openArticle(id) {
+  const a = articles.find(x=>x.id===id); if(!a) return;
+  prevPage = currentPage;
+  document.getElementById('art-cat').textContent = a.cat;
+  document.getElementById('art-date').textContent = fmtDate(a.date);
+  document.getElementById('art-title').textContent = a.title;
+  document.getElementById('art-subtitle').textContent = a.subtitle;
+  document.getElementById('art-cover').textContent = a.emoji||'⚡';
+  document.getElementById('art-body').innerHTML = markdownToHTML(a.content);
+  const related = articles.filter(x=>x.id!==id&&x.cat===a.cat).slice(0,3);
+  document.getElementById('related-articles').innerHTML = related.map(cardHTML).join('')||'<p style="color:var(--gray-light)">Nessun articolo correlato.</p>';
+  showPage('article');
+}
+
+function markdownToHTML(md) {
+  if(!md) return '';
+  let html = md
+    .replace(/^## (.+)$/gm,'<h2>$1</h2>')
+    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/^> (.+)$/gm,'<div class="highlight-box"><p>$1</p></div>')
+    .replace(/^- (.+)$/gm,'<li>$1</li>')
+    .replace(/^---$/gm,'<hr style="border:none;border-top:1px solid var(--border);margin:32px 0">')
+    .replace(/(<li>.*<\/li>\n?)+/g,m=>'<ul>'+m+'</ul>');
+  html = html.split(/\n\n+/).map(block=>{
+    if(/^<(h[23]|ul|div|hr)/.test(block.trim())) return block;
+    if(block.trim()) return '<p>'+block.trim().replace(/\n/g,'<br>')+'</p>';
+    return '';
+  }).join('');
+  return html;
+}
+
+function applyAbout() {
+  document.getElementById('about-name').textContent = aboutData.name||'Speed & Performance';
+  document.getElementById('about-bio').textContent = aboutData.bio||'Benvenuto nel mio blog dedicato alla performance atletica.';
+  document.getElementById('about-bio2').textContent = aboutData.bio2||'Ogni articolo è basato su ricerche scientifiche e applicazione pratica sul campo.';
+  document.getElementById('about-img').textContent = aboutData.emoji||'🏃';
+}
+
+function openSocial(type) {
+  window.open(type==='instagram'?(settings.instagram||'https://instagram.com'):(settings.youtube||'https://youtube.com'),'_blank');
+}
+
+function openSearch() { document.getElementById('search-overlay').classList.add('open'); document.getElementById('search-input').focus(); document.getElementById('search-results').innerHTML=''; }
+function closeSearch() { document.getElementById('search-overlay').classList.remove('open'); document.getElementById('search-input').value=''; }
+function doSearch(q) {
+  const res = document.getElementById('search-results');
+  if(!q.trim()){res.innerHTML='';return;}
+  const matches = articles.filter(a=>a.title.toLowerCase().includes(q.toLowerCase())||a.subtitle.toLowerCase().includes(q.toLowerCase())||a.cat.toLowerCase().includes(q.toLowerCase()));
+  res.innerHTML = matches.length
+    ? matches.map(a=>`<div class="search-result-item" onclick="closeSearch();openArticle(${a.id})"><div class="search-result-cat">${a.cat}</div><div class="search-result-title">${a.title}</div></div>`).join('')
+    : '<p style="color:var(--gray-light);font-size:.9rem">Nessun risultato trovato.</p>';
+}
+
+function subscribeNewsletter(id) {
+  const input = document.getElementById(id);
+  if(!input.value||!input.value.includes('@')){showToast("Inserisci un'email valida!");return;}
+  showToast('✅ Iscrizione effettuata! Grazie.'); input.value='';
+}
+
+function openAdmin() { document.getElementById('admin-overlay').classList.add('open'); renderAdminList(); }
+function closeAdmin() { document.getElementById('admin-overlay').classList.remove('open'); }
+
+function switchAdminPanel(name) {
+  document.querySelectorAll('.admin-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.querySelectorAll('.admin-sidebar-item').forEach((el,i)=>{
+    el.classList.toggle('active',['list','new','settings','about-edit'][i]===name);
+  });
+  if(name==='list') renderAdminList();
+  if(name==='settings') loadSettings();
+  if(name==='about-edit') loadAboutForm();
+}
+
+function renderAdminList() {
+  const sorted = [...articles].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  document.getElementById('admin-articles-list').innerHTML = sorted.map(a=>`
+    <div class="article-item-admin">
+      <div style="font-size:1.8rem">${a.emoji||'⚡'}</div>
+      <div class="article-item-info">
+        <div class="article-item-title">${a.title}</div>
+        <div class="article-item-meta">${a.cat} · ${fmtDate(a.date)}</div>
+      </div>
+      <div class="article-item-actions">
+        <button class="btn-edit" onclick="editArticle(${a.id})">Modifica</button>
+        <button class="btn-delete" onclick="deleteArticle(${a.id})">Elimina</button>
+      </div>
+    </div>`).join('')||'<p style="color:var(--gray-light)">Nessun articolo. Creane uno!</p>';
+}
+
+function resetNewForm() {
+  document.getElementById('edit-id').value='';
+  document.getElementById('form-panel-title').textContent='Nuovo Articolo';
+  ['f-title','f-subtitle','f-emoji','f-content'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-cat').value=CATS[0];
+}
+
+function editArticle(id) {
+  const a = articles.find(x=>x.id===id); if(!a) return;
+  document.getElementById('edit-id').value=id;
+  document.getElementById('form-panel-title').textContent='Modifica Articolo';
+  document.getElementById('f-title').value=a.title;
+  document.getElementById('f-subtitle').value=a.subtitle;
+  document.getElementById('f-cat').value=a.cat;
+  document.getElementById('f-emoji').value=a.emoji||'⚡';
+  document.getElementById('f-content').value=a.content;
+  switchAdminPanel('new');
+}
+
+function deleteArticle(id) {
+  if(!confirm('Eliminare questo articolo?')) return;
+  articles=articles.filter(a=>a.id!==id); save(); renderAdminList(); showToast('🗑️ Articolo eliminato.');
+}
+
+function saveArticle() {
+  const editId = document.getElementById('edit-id').value;
+  const title = document.getElementById('f-title').value.trim();
+  if(!title){showToast('Il titolo è obbligatorio!');return;}
+  const data = {
+    id: editId?parseInt(editId):nextId++,
+    title, subtitle: document.getElementById('f-subtitle').value.trim(),
+    cat: document.getElementById('f-cat').value,
+    emoji: document.getElementById('f-emoji').value.trim()||'⚡',
+    date: new Date().toISOString().split('T')[0],
+    content: document.getElementById('f-content').value.trim()
+  };
+  if(editId){ const idx=articles.findIndex(a=>a.id===parseInt(editId)); if(idx>-1) articles[idx]=data; }
+  else articles.push(data);
+  save(); switchAdminPanel('list'); showToast('✅ Articolo salvato!');
+}
+
+function insertMd(before,after='') {
+  const ta=document.getElementById('f-content');
+  const s=ta.selectionStart,e=ta.selectionEnd,sel=ta.value.substring(s,e);
+  ta.value=ta.value.substring(0,s)+before+sel+after+ta.value.substring(e);
+  ta.focus(); ta.selectionStart=s+before.length; ta.selectionEnd=s+before.length+sel.length;
+}
+
+function loadSettings() {
+  document.getElementById('s-title').value=settings.title||'Speed & Performance Blog';
+  document.getElementById('s-subtitle').value=settings.subtitle||'Allenamento, velocità e scienza del movimento';
+  document.getElementById('s-instagram').value=settings.instagram||'';
+  document.getElementById('s-youtube').value=settings.youtube||'';
+}
+
+function saveSettings() {
+  settings.title=document.getElementById('s-title').value;
+  settings.subtitle=document.getElementById('s-subtitle').value;
+  settings.instagram=document.getElementById('s-instagram').value;
+  settings.youtube=document.getElementById('s-youtube').value;
+  saveSettingsData(); showToast('✅ Impostazioni salvate!');
+}
+
+function loadAboutForm() {
+  document.getElementById('a-name').value=aboutData.name||'Speed & Performance';
+  document.getElementById('a-bio').value=aboutData.bio||'';
+  document.getElementById('a-bio2').value=aboutData.bio2||'';
+  document.getElementById('a-emoji').value=aboutData.emoji||'🏃';
+}
+
+function saveAbout() {
+  aboutData.name=document.getElementById('a-name').value;
+  aboutData.bio=document.getElementById('a-bio').value;
+  aboutData.bio2=document.getElementById('a-bio2').value;
+  aboutData.emoji=document.getElementById('a-emoji').value;
+  saveAboutData(); applyAbout(); showToast('✅ About aggiornato!');
+}
+
+function renderFooterCats() {
+  document.getElementById('footer-cats').innerHTML=CATS.map(c=>`<a onclick="filterAndGoToBlog('${c}')">${c}</a>`).join('');
+}
+
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeSearch();closeAdmin();} });
+
+renderHome();
+renderFooterCats();
+applyAbout();
+</script>
+</body>
+</html>
